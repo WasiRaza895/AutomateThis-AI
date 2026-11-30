@@ -2,7 +2,7 @@ const byId = (id) => document.getElementById(id);
 const state = { audit: null, selected: null, busy: false, estimates: new Map() };
 const metrics = [byId("estimate-runs"), byId("estimate-minutes"), byId("estimate-rate")];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const providerNames = { gemini: "Gemini", claude: "Claude", openai: "OpenAI" };
+const providerNames = { gemini: "Gemini", claude: "Claude", openai: "OpenAI", unsloth: "Unsloth" };
 let motionEnabled = !reducedMotion.matches;
 
 function element(tag, className, text) {
@@ -107,6 +107,10 @@ function showBlueprint(item, focus = false) {
 
 function displayAudit(audit, focus) {
   state.audit = audit;
+  if (audit.mode === "sample") {
+    const local = byId("unsloth-provider");
+    local.hidden = local.disabled = !audit.localModelAvailable;
+  }
   state.selected = audit.opportunities[0] ?? null;
   state.estimates.clear();
   byId("results").hidden = false;
@@ -203,36 +207,39 @@ function markdown(data) {
 }
 
 function setMotion(enabled) {
-  motionEnabled = enabled;
-  document.body.classList.toggle("motion-off", !enabled);
-  byId("motion-toggle").textContent = enabled ? "Pause motion" : "Resume motion";
-  byId("motion-toggle").setAttribute("aria-pressed", String(!enabled));
-  for (const id of ["cover", "flow-space"]) {
-    byId(id).style.setProperty("--rx", "0deg");
-    byId(id).style.setProperty("--ry", "0deg");
-  }
+  motionEnabled = enabled && !reducedMotion.matches;
+  document.body.classList.toggle("motion-off", !motionEnabled);
+  byId("motion-toggle").textContent = motionEnabled ? "Pause motion" : "Resume motion";
+  byId("motion-toggle").setAttribute("aria-pressed", String(!motionEnabled));
+  byId("motion-toggle").hidden = reducedMotion.matches;
+  flowSpace.style.setProperty("--rx", "0deg");
+  flowSpace.style.setProperty("--ry", "0deg");
+  window.dispatchEvent(new CustomEvent("audit:motion-change", { detail: motionEnabled }));
 }
 
-for (const id of ["cover", "flow-space"]) {
-  const panel = byId(id);
-  panel.addEventListener("pointermove", (event) => {
-    if (!motionEnabled || event.pointerType === "touch") return;
-    const rect = panel.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - .5;
-    const y = (event.clientY - rect.top) / rect.height - .5;
-    panel.style.setProperty("--rx", `${-y * 12}deg`);
-    panel.style.setProperty("--ry", `${x * 13}deg`);
-  });
-  panel.addEventListener("pointerleave", () => {
-    panel.style.setProperty("--rx", "0deg");
-    panel.style.setProperty("--ry", "0deg");
-  });
-}
+const flowSpace = byId("flow-space");
+flowSpace.addEventListener("pointermove", (event) => {
+  if (!motionEnabled || event.pointerType === "touch") return;
+  const rect = flowSpace.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width - .5;
+  const y = (event.clientY - rect.top) / rect.height - .5;
+  flowSpace.style.setProperty("--rx", `${-y * 12}deg`);
+  flowSpace.style.setProperty("--ry", `${x * 13}deg`);
+});
+flowSpace.addEventListener("pointerleave", () => {
+  flowSpace.style.setProperty("--rx", "0deg");
+  flowSpace.style.setProperty("--ry", "0deg");
+});
 
 function updateScanButton() {
   const apiKey = byId("ai-key").value.trim();
-  const providerName = providerNames[byId("ai-provider").value];
-  byId("scan-button").textContent = apiKey ? `Analyze with ${providerName}` : "Analyze website";
+  const provider = byId("ai-provider").value;
+  const local = provider === "unsloth";
+  byId("ai-key-field").hidden = local;
+  byId("ai-help").hidden = local;
+  byId("unsloth-help").hidden = !local;
+  byId("ai-provider").setAttribute("aria-describedby", local ? "unsloth-help" : "ai-help");
+  byId("scan-button").textContent = apiKey || local ? `Analyze with ${providerNames[provider]}` : "Analyze website";
 }
 
 byId("ai-key").addEventListener("input", updateScanButton);
@@ -248,10 +255,11 @@ byId("audit-form").addEventListener("submit", (event) => {
   const provider = byId("ai-provider").value;
   byId("ai-key").value = "";
   updateScanButton();
-  loadAudit(url, true, apiKey ? { provider, apiKey } : null);
+  loadAudit(url, true, apiKey || provider === "unsloth" ? { provider, apiKey } : null);
 });
 byId("sample-button").addEventListener("click", () => loadAudit());
 byId("motion-toggle").addEventListener("click", () => setMotion(!motionEnabled));
+window.addEventListener("audit:motion-toggle", () => setMotion(!motionEnabled));
 reducedMotion.addEventListener("change", (event) => setMotion(!event.matches));
 for (const input of metrics) input.addEventListener("input", () => {
   state.estimates.set(state.selected.id, metrics.map((field) => field.value));
