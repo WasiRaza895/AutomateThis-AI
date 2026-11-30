@@ -39,6 +39,12 @@ Expand **AI-assisted analysis**, choose Gemini, Claude, or OpenAI, and paste a p
 
 Leave the field blank to use built-in analysis. If the provider rejects the request or the ideas lack verifiable evidence, the report explains the fallback and shows what the built-in audit found.
 
+### Unsloth on your computer
+
+Load a model in [Unsloth Desktop](https://github.com/unslothai/unsloth), then enable its OpenAI-compatible local API. Copy the model ID reported by its `/v1/models` endpoint into `UNSLOTH_MODEL` in `.env`. Set `UNSLOTH_BASE_URL` to the loopback address used by Unsloth, and set `UNSLOTH_API_KEY` if your server requires one. Start AutomateThis AI with `npm start` and select **Unsloth local model** in the analysis settings. The local integration sends public page excerpts to Unsloth and checks returned citations against the crawl. It is disabled on Vercel.
+
+The interactive audit preview uses the [React Bits Tilted Card](https://reactbits.dev/components/tilted-card). Its license is included under `src/react-bits`.
+
 ### Hosting
 
 Vercel uses the included `vercel.json` and Node.js functions under `api/`. For a Node.js host, run `npm start`, set `HOST=0.0.0.0`, and use the provider’s `PORT`. To provide Gemini as the default for your own instance, set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` on the server. An audit supplied with a visitor key uses the visitor’s selected provider. Static-only hosting can serve `planner.html` and its assets.

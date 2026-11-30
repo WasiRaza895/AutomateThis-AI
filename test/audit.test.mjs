@@ -177,3 +177,35 @@ test("rejected keys and unsupported evidence fall back without exposing provider
   assert.equal(rejected.status, 400);
   assert.ok(!(await rejected.text()).includes(apiKey));
 });
+
+test("Unsloth uses the configured loopback endpoint and verifies suggestions", async () => {
+  const api = createApi({
+    apiKey: "", env: { UNSLOTH_MODEL: "local-model", UNSLOTH_API_KEY: "server-only" },
+    crawl: async () => aiSite,
+    fetchModel: async (url, options) => {
+      assert.equal(url, "http://127.0.0.1:8888/v1/chat/completions");
+      assert.equal(options.headers.Authorization, "Bearer server-only");
+      assert.equal(JSON.parse(options.body).model, "local-model");
+      assert.equal(options.redirect, "error");
+      return Response.json({ choices: [{ message: { content: JSON.stringify(aiResponse) } }] });
+    },
+  });
+  const sample = await api(new Request("https://demo.example/api/sample"));
+  assert.equal((await sample.json()).localModelAvailable, true);
+  const audit = await api(auditRequest({ url: aiSite.domain, ai: { provider: "unsloth", apiKey: "visitor-key", endpoint: "https://elsewhere.example" } }));
+  const text = await audit.text();
+  assert.ok(!/server-only|visitor-key/.test(text));
+  const report = JSON.parse(text);
+  assert.equal(report.mode, "unsloth");
+  assert.equal(report.opportunities.length, 3);
+  assert.ok(report.opportunities.every(({ origin }) => origin === "ai"));
+});
+
+test("Unsloth can only be enabled for a local server with a loopback endpoint", async () => {
+  assert.throws(() => createApi({ env: { UNSLOTH_MODEL: "model", UNSLOTH_BASE_URL: "https://example.com/v1" } }), /loopback/);
+  const api = createApi({ env: { VERCEL: "1", UNSLOTH_MODEL: "model" }, crawl: async () => assert.fail("Cloud must not offer the local provider") });
+  const sample = await api(new Request("https://demo.example/api/sample"));
+  assert.equal((await sample.json()).localModelAvailable, false);
+  const audit = await api(auditRequest({ url: aiSite.domain, ai: { provider: "unsloth" } }));
+  assert.equal(audit.status, 400);
+});

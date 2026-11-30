@@ -7,7 +7,9 @@
   <meta name="description" content="Scan a company website and find three practical workflows to automate.">
   <title>AutomateThis AI</title>
   <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="audit-motion.css">
   <script src="studio.js" type="module"></script>
+  <script src="audit-motion.js" type="module"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -15,16 +17,22 @@
     <div class="frame header-inner">
       <a class="brand" href="index.html" aria-label="AutomateThis AI home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>AutomateThis <strong>AI</strong></span></a>
       <nav aria-label="Main navigation"><a class="nav-active" href="#scan">Website audit</a><a href="planner.html">Manual planner</a></nav>
+      <a class="header-source" href="https://github.com/WasiRaza895/AutomateThis-AI" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
   </header>
 
   <main id="main" class="frame" tabindex="-1">
     <section class="hero" id="scan" aria-labelledby="hero-title">
       <div class="hero-content">
-        <p class="hero-kicker"><span aria-hidden="true"></span> WEBSITE AUTOMATION AUDIT</p>
-        <h1 id="hero-title">Find your next <em>three automations.</em></h1>
-        <p class="hero-intro">Enter a company website. See what the business does, then get three workflow ideas grounded in how it serves customers.</p>
+        <p class="hero-kicker">Website automation audit</p>
+        <h1 id="hero-title">Find the work <em>worth automating.</em></h1>
+        <p class="hero-intro">Start with a company website. Get three practical ways to save time, with source links and a workflow you can build.</p>
         <form id="audit-form" class="audit-form">
+          <label for="website">Company website</label>
+          <div class="search-field">
+            <input type="text" inputmode="url" id="website" name="website" placeholder="example.com" autocomplete="url" spellcheck="false" required maxlength="1000">
+            <button class="button primary" id="scan-button" type="submit">Analyze website</button>
+          </div>
           <details class="ai-options">
             <summary>AI-assisted analysis <span>Optional</span></summary>
             <div class="ai-fields">
@@ -33,35 +41,22 @@
                   <option value="gemini">Google Gemini</option>
                   <option value="claude">Anthropic Claude</option>
                   <option value="openai">OpenAI</option>
+                  <option value="unsloth" id="unsloth-provider" hidden disabled>Unsloth local model</option>
                 </select>
               </label>
-              <label>API key
+              <label id="ai-key-field">API key
                 <input type="password" id="ai-key" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="1024" placeholder="Paste your provider key" aria-describedby="ai-help">
               </label>
               <p class="ai-help" id="ai-help">Leave the key blank to use the standard audit. A key is used for one scan and cleared after submission. Public page excerpts go to your selected provider, whose API charges may apply.</p>
+              <p class="ai-help" id="unsloth-help" hidden>Public page excerpts go to the Unsloth model running on the same machine as this server.</p>
             </div>
           </details>
-          <label for="website">Company website</label>
-          <div class="search-field">
-            <input type="text" inputmode="url" id="website" name="website" placeholder="example.com" autocomplete="url" spellcheck="false" required maxlength="1000">
-            <button class="button primary" id="scan-button" type="submit">Analyze website</button>
-          </div>
         </form>
         <div class="sample-row"><button type="button" id="sample-button" class="text-button">Try a sample audit</button><span>Reads public pages</span></div>
         <p id="scan-status" role="status" class="notice" hidden></p>
         <noscript><p class="notice">Enable JavaScript to run an audit or use the manual planner.</p></noscript>
       </div>
-      <div class="cover" id="cover" aria-label="Website pages become a workflow">
-        <div class="cover-top"><span><i></i> WEBSITE SIGNALS</span><span>WORKFLOW PREVIEW</span></div>
-        <div class="cover-space" aria-hidden="true">
-          <div class="cover-grid"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-          <div class="mini-card mini-start"><b class="node-dot"></b><span>WEBSITE</span><strong>Contact page</strong><small>Inquiry form</small></div>
-          <div class="mini-card mini-review"><b class="node-dot"></b><span>PROCESS</span><strong>Classify inquiry</strong><small>Human review</small></div>
-          <div class="mini-card mini-done"><b class="node-dot"></b><span>ACTION</span><strong>Route to team</strong><small>CRM &amp; inbox</small></div>
-          <div class="cover-path path-left"></div><div class="cover-path path-right"></div>
-        </div>
-        <div class="cover-footer"><span>Public pages</span><span>Evidence</span><span>Automation plan</span></div>
-      </div>
+      <div class="motion-preview" id="audit-preview"></div>
     </section>
 
     <section id="results" class="results" aria-labelledby="results-title" hidden>
@@ -95,6 +90,6 @@
       </section>
     </section>
   </main>
-  <footer class="frame footer"><span>AutomateThis AI</span><a href="https://github.com/WasiRaza895/AutomateThis-AI" target="_blank" rel="noopener noreferrer">GitHub repository</a></footer>
+  <footer class="frame footer"><span>AutomateThis AI</span><div><a href="https://github.com/WasiRaza895/AutomateThis-AI" target="_blank" rel="noopener noreferrer">GitHub repository</a><a href="react-bits-license.txt">Motion component license</a></div></footer>
 </body>
 </html>

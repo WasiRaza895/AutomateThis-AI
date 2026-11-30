@@ -9,6 +9,9 @@ const assets = new Map([
   ["/planner.html", ["planner.html", "text/html"]], ["/app.js", ["app.js", "text/javascript"]],
   ["/styles.css", ["styles.css", "text/css"]], ["/studio.css", ["studio.css", "text/css"]],
   ["/studio.js", ["studio.js", "text/javascript"]],
+  ["/audit-motion.js", ["dist/audit-motion.js", "text/javascript"]],
+  ["/audit-motion.css", ["dist/audit-motion.css", "text/css"]],
+  ["/react-bits-license.txt", ["src/react-bits/LICENSE.md", "text/plain"]],
 ]);
 
 function send(response, status, body, type) {
